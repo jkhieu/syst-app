@@ -159,7 +159,7 @@ function playPause(){if(!guard())return;if(!source){m('⚠ Choose a source first
 function setVol(v){if(!guard()){$('vs').value=vol;return}vol=Math.max(0,Math.min(100,v));$('vv').textContent=vol;$('vs').value=vol;m('🔊 Volume is '+vol,'ok')}
 
 // climate
-function tmp(k,d){if(!guard())return;const side=k==='tl'?'Driver':'Passenger',n=(k==='tl'?tl:tr)+d;if(n>85){m('⚠ 85° is the maximum. The '+side.toLowerCase()+' side can’t go any warmer.','err');return}if(n<60){m('⚠ 60° is the minimum. The '+side.toLowerCase()+' side can’t go any cooler.','err');return}if(k==='tl')tl=Math.max(60,Math.min(85,tl+d));else tr=Math.max(60,Math.min(85,tr+d));$('tl').textContent=tl+'°';$('tr').textContent=tr+'°';m('✔ '+(k==='tl'?'Driver':'Passenger')+' side is '+(k==='tl'?tl:tr)+'°','ok')}
+function tmp(k,d){if(!guard())return;const side=k==='tl'?'Driver':'Passenger',n=(k==='tl'?tl:tr)+d;if(n>85){m('⚠ 85° is the maximum. The '+side.toLowerCase()+' side can’t go any higher.','err');return}if(n<60){m('⚠ 60° is the minimum. The '+side.toLowerCase()+' side can’t go any cooler.','err');return}if(k==='tl')tl=Math.max(60,Math.min(85,tl+d));else tr=Math.max(60,Math.min(85,tr+d));$('tl').textContent=tl+'°';$('tr').textContent=tr+'°';m('✔ '+(k==='tl'?'Driver':'Passenger')+' side is '+(k==='tl'?tl:tr)+'°','ok')}
 function fn(d){if(!guard())return;fanV=Math.max(1,Math.min(5,fanV+d));$('fv').textContent=fanV;m('✔ Fan speed is '+fanV+' of 5','ok')}
 
 // vehicle
