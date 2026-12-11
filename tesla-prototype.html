@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesla App Prototype</title>
+<style>
+body{margin:0;background:#d9dde2;font:21px/1.3 system-ui,Arial,sans-serif;color:#111;display:flex;gap:24px;justify-content:center;align-items:flex-start;flex-wrap:wrap;padding:16px}
+.phone{width:390px;height:790px;background:#fff;border:10px solid #222;border-radius:44px;display:flex;flex-direction:column;overflow:hidden}
+#conn{padding:8px 16px;font-size:16px;font-weight:700;display:flex;justify-content:space-between}
+#conn.ok{background:#d7f5e0;color:#0b5a2a}#conn.bad{background:#ffd9db;color:#8a0a12}
+#msg{padding:10px 16px;font-weight:700;border-bottom:2px solid #ccc;min-height:56px}
+#msg.ok{background:#d7f5e0;border-color:#0b5a2a}#msg.err{background:#ffe3a3;border-color:#a06a00}
+#msg button{margin:8px 0 0;min-height:52px}
+main{flex:1;overflow:auto;padding:12px 16px}
+h2{font-size:30px;margin:2px 0 10px}h3{font-size:19px;margin:14px 0 6px;color:#444}
+button{font:inherit;font-weight:700;width:100%;min-height:64px;margin:0 0 10px;padding:8px 14px;border:3px solid #111;border-radius:16px;background:#f2f4f7;color:#111;cursor:pointer;text-align:left}
+button:focus-visible,input:focus-visible{outline:4px solid #2563eb}
+button.go{background:#1d4ed8;color:#fff;border-color:#1d4ed8;text-align:center}
+button.red{background:#c0141c;color:#fff;border-color:#c0141c;text-align:center}
+button.sel{background:#dbe6ff;border-color:#1d4ed8}
+button.back{width:auto;min-height:52px}
+.pair{display:flex;gap:10px}.pair button{text-align:center}
+.big{font-size:52px;font-weight:800;text-align:center;line-height:1.1}
+.card{border:3px solid #111;border-radius:16px;padding:10px 14px;margin-bottom:12px;text-align:center}
+.i{font-size:28px;margin-right:8px}
+input[type=text]{display:block;width:100%;min-height:64px;box-sizing:border-box;font:inherit;font-weight:700;padding:8px 14px;border:3px solid #111;border-radius:16px;margin:0 0 10px}
+input[type=range]{width:100%;height:40px}
+.err{background:#ffe3a3;border:3px solid #a06a00;border-radius:14px;padding:10px;margin-bottom:10px;font-weight:700}
+.bar{height:16px;background:#ddd;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:#1d4ed8}
+nav{display:flex;border-top:3px solid #111}
+nav button{flex:1;margin:0;border:0;border-radius:0;text-align:center;font-size:15px;min-height:76px;background:#fff}
+nav button.on{background:#1d4ed8;color:#fff}nav .i{display:block;margin:0}
+.s{display:none}.s.on{display:block}
+aside{width:260px;font-size:16px}aside button{min-height:48px;font-size:16px}
+</style>
+</head>
+<body>
+<div class="phone">
+<div id="conn" class="ok"></div>
+<div id="msg">Welcome. Tap a button below.</div>
+<main>
+
+<!-- SET DESTINATION -->
+<div class="s on" id="trip">
+<h2>Where to?</h2>
+<input type="text" id="q" placeholder="Type an address or place" aria-label="Search destination" oninput="search(false)">
+<button class="go" onclick="search(true)">🔍 Search</button>
+<div id="res"></div>
+<div id="lists">
+<h3>📌 Pinned</h3><button onclick="pick('Work')"><span class="i">💼</span>Work</button>
+<h3>🏠 Home</h3><button onclick="pick('Home')"><span class="i">🏠</span>Home</button>
+<h3>⭐ Favorites</h3><button onclick="pick('Gym')"><span class="i">🏋</span>Gym</button>
+<h3>🕘 Recently added</h3><button onclick="pick('123 HCI Road, Scienceville, MD')"><span class="i">📍</span>123 HCI Road, Scienceville, MD</button>
+</div>
+</div>
+<div class="s" id="route">
+<button class="back" onclick="show('trip')">⬅ Back</button>
+<h2 id="rd"></h2>
+<div class="card">11 miles · 24 minutes<br>Arrive 8:42 AM<br>Traffic: light</div>
+<h3>Choose a route</h3>
+<button class="sel" onclick="rt(this)">Fastest</button>
+<button onclick="rt(this)">Avoid highways</button>
+<button onclick="rt(this)">Avoid tolls</button>
+<button class="go" onclick="startTrip()">✔ Confirm and start trip</button>
+</div>
+<div class="s" id="live">
+<h2>🚗 Trip in progress</h2>
+<div class="card"><b id="ld"></b><br>Arrive 8:42 AM<div class="bar" style="margin-top:8px"><i style="width:35%"></i></div></div>
+<button onclick="show('trip')"><span class="i">✏</span>Change destination</button>
+<button onclick="m('✔ Trip link sent to your contact.','ok')"><span class="i">📤</span>Share trip progress</button>
+<button class="red" onclick="stopCar()">⛔ Stop the car</button>
+</div>
+
+<!-- AUDIO -->
+<div class="s" id="audio">
+<h2>Music</h2>
+<div class="card" id="np">Nothing playing</div>
+<h3>Choose a source</h3>
+<div class="pair"><button id="b-Radio" onclick="src('Radio')">📻<br>Radio</button><button id="b-Phone" onclick="src('Phone')">📱<br>Phone</button><button id="b-CD" onclick="src('CD')">💿<br>CD</button></div>
+<div class="pair"><button onclick="m('⏮ Previous track')">⏮</button><button id="pp" onclick="playPause()">▶<br>Play</button><button onclick="m('⏭ Next track')">⏭</button></div>
+<h3>Volume</h3>
+<div class="big" id="vv">40</div>
+<input type="range" id="vs" min="0" max="100" value="40" aria-label="Volume" oninput="setVol(+this.value)">
+<div class="pair"><button onclick="setVol(vol-5)">🔉 Quieter</button><button onclick="setVol(vol+5)">🔊 Louder</button></div>
+</div>
+
+<!-- CLIMATE -->
+<div class="s" id="climate">
+<h2>Climate</h2>
+<div class="pair">
+<div class="card" style="flex:1"><b>Driver</b><div class="big" id="tl">70°</div></div>
+<div class="card" style="flex:1"><b>Passenger</b><div class="big" id="tr">70°</div></div>
+</div>
+<div class="pair"><button onclick="tmp('tl',-1)">❄ Driver<br>Cooler</button><button onclick="tmp('tl',1)">🔥 Driver<br>Warmer</button></div>
+<div class="pair"><button onclick="tmp('tr',-1)">❄ Passenger<br>Cooler</button><button onclick="tmp('tr',1)">🔥 Passenger<br>Warmer</button></div>
+<h3>🌀 Fan speed (1 low, 5 high)</h3>
+<div class="big" id="fv">2</div>
+<div class="pair"><button onclick="fn(-1)">➖ Slower</button><button onclick="fn(1)">➕ Faster</button></div>
+</div>
+
+<!-- VEHICLE -->
+<div class="s" id="veh">
+<h2>Car</h2>
+<div class="card"><div class="big" id="lk">🔒</div><b id="lt">Locked</b></div>
+<div class="pair"><button onclick="lock(true)">🔒 Lock</button><button onclick="lock(false)">🔓 Unlock</button></div>
+<div class="card"><b id="tt">🧳 Trunk is closed</b></div>
+<button id="tb" onclick="trunk()">🧳 Open the trunk</button>
+<h3>💺 Seat</h3>
+<div class="pair"><button onclick="seat('forward')">⬆ Forward</button><button onclick="seat('back')">⬇ Recline</button></div>
+</div>
+
+</main>
+<nav>
+<button class="on" onclick="show('trip')"><span class="i">📍</span>Trip</button>
+<button onclick="show('audio')"><span class="i">🎵</span>Music</button>
+<button onclick="show('climate')"><span class="i">🌡</span>Climate</button>
+<button onclick="show('veh')"><span class="i">🚗</span>Car</button>
+</nav>
+</div>
+
+<aside>
+<h3>Test controls (researcher)</h3>
+<button onclick="toggleConn()" id="dc">Connection: ON</button>
+<button onclick="toggleMove()" id="dm">Vehicle: PARKED</button>
+<button onclick="location.reload()">Reset prototype</button>
+</aside>
+
+<script>
+let playing=false,conn=true,moving=false,phone=false,locked=true,trunkOpen=false,vol=40,tl=70,tr=70,fanV=2,source='',dest='',act=null;
+const $=id=>document.getElementById(id);
+const tabOf={trip:0,route:0,live:0,audio:1,climate:2,veh:3};
+function show(id){document.querySelectorAll('.s').forEach(e=>e.classList.remove('on'));$(id).classList.add('on');document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i===tabOf[id]))}
+function m(t,type,label,fn){const e=$('msg');e.className=type||'';e.textContent=t;act=fn||null;if(label){const b=document.createElement('button');b.textContent=label;b.onclick=()=>act&&act();e.appendChild(b)}}
+function refresh(){const c=$('conn');c.className=conn?'ok':'bad';c.innerHTML=conn?'<span>● Connected to car</span><span>'+(moving?'Driving':'Parked')+'</span>':'<span>● Not connected to car</span><span>'+(moving?'Driving':'Parked')+'</span>';$('dc').textContent='Connection: '+(conn?'ON':'OFF');$('dm').textContent='Vehicle: '+(moving?'MOVING':'PARKED')}
+function toggleConn(){conn=!conn;refresh()}
+function toggleMove(){moving=!moving;refresh()}
+function reconnect(){conn=true;refresh();m('✔ Connected to your car.','ok')}
+function guard(){if(conn)return true;m('⚠ Can’t reach the car. Turn on your phone’s Bluetooth and internet, stay near the car, then tap Reconnect.','err','🔄 Reconnect',reconnect);return false}
+
+// destination
+function search(go){const v=$('q').value.trim(),r=$('res');$('lists').style.display=v?'none':'block';r.innerHTML='';if(!v)return;
+ const found=[];if(/123\s*hci/i.test(v))found.push('123 HCI Road, Scienceville, MD');['Home','Work','Gym'].forEach(p=>{if(p.toLowerCase().includes(v.toLowerCase()))found.push(p)});
+ if(found.length){found.forEach(p=>{const b=document.createElement('button');b.textContent='📍 '+p;b.onclick=()=>pick(p);r.appendChild(b)})}
+ else if(go){r.innerHTML='<div class="err">⚠ We couldn’t find “'+v.replace(/</g,'')+'”. Check the street number and spelling. Example: 123 HCI Road, Scienceville, MD.</div><button onclick="$(\'q\').focus();$(\'q\').select()">✏ Edit address</button>'}
+ else r.innerHTML='<p>Keep typing, then tap Search.</p>'}
+function pick(p){dest=p;$('q').value='';search(false);$('rd').textContent=p;m('Review your trip, then confirm.');show('route')}
+function rt(b){document.querySelectorAll('#route .sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');m('✔ Route chosen: '+b.textContent,'ok')}
+function startTrip(){if(!guard())return;moving=true;refresh();$('ld').textContent=dest;m('✔ Trip started. The car is driving to '+dest+'.','ok');show('live')}
+function stopCar(){if(!guard())return;moving=false;refresh();m('✔ The car pulled over and stopped safely.','ok')}
+
+// audio
+function src(s){if(!guard())return;
+ if(s==='Phone'&&!phone){m('⚠ Your phone isn’t connected for music. Turn on Bluetooth, tap Connect phone, or choose Radio or CD.','err','📱 Connect phone',()=>{phone=true;src('Phone')});return}
+ source=s;['Radio','Phone','CD'].forEach(x=>$('b-'+x).classList.toggle('sel',x===s));
+ $('np').innerHTML='<b>▶ '+{Radio:'📻 Radio · FM 101.5',Phone:'📱 Phone · Bluetooth',CD:'💿 CD · Track 1'}[s]+'</b>';playing=true;ppUpdate();m('✔ Playing from '+s,'ok')}
+function ppUpdate(){$('pp').innerHTML=playing?'⏸<br>Pause':'▶<br>Play';const n=$('np').firstChild;if(n&&source)n.textContent=(playing?'▶ ':'⏸ ')+n.textContent.replace(/^[▶⏸] /,'')}
+function playPause(){if(!guard())return;if(!source){m('⚠ Choose a source first: Radio, Phone, or CD.','err');return}playing=!playing;ppUpdate();m(playing?'▶ Playing':'⏸ Paused','ok')}
+function setVol(v){if(!guard()){$('vs').value=vol;return}vol=Math.max(0,Math.min(100,v));$('vv').textContent=vol;$('vs').value=vol;m('🔊 Volume is '+vol,'ok')}
+
+// climate
+function tmp(k,d){if(!guard())return;if(k==='tl')tl=Math.max(60,Math.min(85,tl+d));else tr=Math.max(60,Math.min(85,tr+d));$('tl').textContent=tl+'°';$('tr').textContent=tr+'°';m('✔ '+(k==='tl'?'Driver':'Passenger')+' side is '+(k==='tl'?tl:tr)+'°','ok')}
+function fn(d){if(!guard())return;fanV=Math.max(1,Math.min(5,fanV+d));$('fv').textContent=fanV;m('✔ Fan speed is '+fanV+' of 5','ok')}
+
+// vehicle
+const blockMsg='⛔ Safety: the car is moving, so doors and trunk stay locked. Tap Stop the car first.';
+function lock(v){if(!guard())return;if(!v&&moving){m(blockMsg,'err');return}locked=v;$('lk').textContent=v?'🔒':'🔓';$('lt').textContent=v?'Locked':'Unlocked';m(v?'✔ The car is locked.':'✔ The car is unlocked.','ok')}
+function trunk(){if(!guard())return;
+ if(!trunkOpen){if(moving){m(blockMsg,'err');return}if(locked){m('⚠ The car is locked. Unlock it first, then open the trunk.','err','🔓 Unlock now',()=>{lock(false)});return}trunkOpen=true;$('tt').textContent='🧳 Trunk is OPEN';$('tb').textContent='🧳 Close the trunk';m('✔ The trunk is open.','ok')}
+ else{trunkOpen=false;$('tt').textContent='🧳 Trunk is closed';$('tb').textContent='🧳 Open the trunk';m('✔ The trunk is closed. Tap Lock to secure the car.','ok')}}
+function seat(d){if(!guard())return;if(moving){m('⛔ Safety: seats can’t move while the car is driving.','err');return}m('✔ Seat moved '+d+'.','ok')}
+refresh();
+</script>
+</body>
+</html>
